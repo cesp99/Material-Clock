@@ -37,6 +37,8 @@ Right-click on the clock widget and select "Configure" to adjust:
     - 12-hour with AM/PM (3:45 PM)
     - Formats with or without seconds
   - Create a custom format using Qt date formatting codes
+- **Locale**
+  - This widget will automatically use your system's language and date format. If the date appears incorrect, edit `~/.config/plasma-localerc` and add the line `LC_TIME={your_locale_code}` below the `LANG` line. You can simply copy the value from the `LANG` variable to `LC_TIME`. After that, logout or restart the computer.
 
 ### Date/Time Format Tips
 - Use Qt formatting codes like:
