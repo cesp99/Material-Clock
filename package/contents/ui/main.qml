@@ -8,11 +8,10 @@ PlasmoidItem {
     id: root
 
     property color colorPlasmoid: Plasmoid.configuration.colorHex
+    property var currentDateTime: new Date()
 
-    // Transparent background
     Plasmoid.backgroundHints: "NoBackground"
 
-    // Font loaders with more robust path handling
     FontLoader {
         id: poppinsThin
         source: Qt.resolvedUrl("../fonts/poppins-thin.ttf")
@@ -23,51 +22,54 @@ PlasmoidItem {
         source: Qt.resolvedUrl("../fonts/poppins-regular.ttf")
     }
 
-    // Centered layout container
     Item {
         id: wrapper
         anchors.fill: parent
         anchors.margins: 10
 
-        // Vertical layout for better alignment
         ColumnLayout {
             anchors.centerIn: parent
             width: parent.width
             spacing: 5
 
-            // Date Text (small, centered)
             Text {
                 id: dateText
                 Layout.alignment: Qt.AlignHCenter
                 font.family: poppinsThin.name
                 font.pixelSize: root.height * 0.1
-                text: Qt.formatDateTime(new Date(), Plasmoid.configuration.dateFormat).toLowerCase()
+                
+                // CORREÇÃO AQUI: Usando Qt.locale() para garantir a tradução correta
+                text: Plasmoid.configuration.dateFormat === "" 
+                      ? Qt.locale().toString(root.currentDateTime, Locale.LongFormat) 
+                      : Qt.locale().toString(root.currentDateTime, Plasmoid.configuration.dateFormat)
+                
                 color: colorPlasmoid
                 horizontalAlignment: Text.AlignHCenter
             }
 
-            // Time Text (large, centered)
             Text {
                 id: timeText
                 Layout.alignment: Qt.AlignHCenter
                 font.family: poppinsRegular.name
                 font.pixelSize: root.height * 0.4
-                text: Qt.formatDateTime(new Date(), Plasmoid.configuration.timeFormat)
+                
+                // CORREÇÃO AQUI: Mesmo ajuste para a hora
+                text: Plasmoid.configuration.timeFormat === "" 
+                      ? Qt.locale().toString(root.currentDateTime, Locale.ShortFormat) 
+                      : Qt.locale().toString(root.currentDateTime, Plasmoid.configuration.timeFormat)
+                
                 color: colorPlasmoid
                 horizontalAlignment: Text.AlignHCenter
             }
         }
     }
 
-    // Timer for updating time and date
     Timer {
-        interval: 60000
+        interval: 1000
         running: true
         repeat: true
         onTriggered: {
-            var now = new Date()
-            dateText.text = Qt.formatDateTime(now, Plasmoid.configuration.dateFormat).toLowerCase()
-            timeText.text = Qt.formatDateTime(now, Plasmoid.configuration.timeFormat)
+            root.currentDateTime = new Date()
         }
     }
 }
