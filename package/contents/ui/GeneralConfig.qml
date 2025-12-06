@@ -6,7 +6,6 @@ import org.kde.plasma.core 2.0 as PlasmaCore
 Item {
     id: configRoot
 
-    // Properties for configuration
     property alias cfg_colorHex: colorhex.text
     property alias cfg_dateFormat: dateFormatField.text
     property alias cfg_timeFormat: timeFormatField.text
@@ -16,7 +15,6 @@ Item {
     ColumnLayout {
         spacing: units.smallSpacing * 2
 
-        // Color Selector
         ColumnLayout {
             Label {
                 text: i18n("Color")
@@ -29,7 +27,6 @@ Item {
             }
         }
 
-        // Date Format Selector
         ColumnLayout {
             Label {
                 text: i18n("Date Format")
@@ -38,39 +35,51 @@ Item {
                 id: dateFormatPresets
                 Layout.fillWidth: true
                 model: [
-                    { text: "Weekday, Date Month (e.g., mon, 15 jan)", value: "ddd, d MMM" },
-                    { text: "Full Weekday, Date Month (e.g., monday, 15 january)", value: "dddd, d MMMM" },
-                    { text: "Numeric Short (e.g., 15/01/2024)", value: "dd/MM/yyyy" },
-                    { text: "Numeric Long (e.g., 15 january 2024)", value: "d MMMM yyyy" },
-                    { text: "Custom...", value: "custom" }
+                    { text: i18n("System Default"), value: "" },
+                    { text: i18n("Weekday, Date Month (e.g. Mon, 15 Jan)"), value: "ddd, d MMM" },
+                    { text: i18n("Full Weekday, Date Month (e.g. Monday, 15 January)"), value: "dddd, d MMMM" },
+                    { text: i18n("Numeric Short (e.g. 15/01/2024)"), value: "dd/MM/yyyy" },
+                    { text: i18n("Numeric Long (e.g. 15 January 2024)"), value: "d MMMM yyyy" },
+                    { text: i18n("Custom..."), value: "custom" }
                 ]
                 textRole: "text"
                 valueRole: "value"
 
-                onCurrentValueChanged: {
+                currentIndex: {
+                    var index = 0;
+                    for (var i = 0; i < model.length; i++) {
+                        if (model[i].value === cfg_dateFormat) {
+                            index = i;
+                            break;
+                        }
+                    }
+                    if (index === 0 && cfg_dateFormat !== "") return model.length - 1; 
+                    return index;
+                }
+
+                onActivated: {
                     if (currentValue !== "custom") {
                         dateFormatField.text = currentValue
                         dateFormatField.readOnly = true
                     } else {
                         dateFormatField.readOnly = false
-                        dateFormatField.text = ""
                         dateFormatField.focus = true
+                        if (dateFormatField.text === "") dateFormatField.text = "dd/MM/yyyy"
                     }
                     configurationChanged()
                 }
             }
 
-            // Custom Date Format Input
             TextField {
                 id: dateFormatField
                 Layout.fillWidth: true
-                readOnly: true
+                readOnly: dateFormatPresets.currentValue !== "custom"
+                visible: dateFormatPresets.currentValue === "custom"
                 placeholderText: i18n("Enter custom date format")
                 onTextChanged: configurationChanged()
             }
         }
 
-        // Time Format Selector
         ColumnLayout {
             Label {
                 text: i18n("Time Format")
@@ -79,41 +88,53 @@ Item {
                 id: timeFormatPresets
                 Layout.fillWidth: true
                 model: [
-                    { text: "24-Hour (e.g., 15:45)", value: "HH:mm" },
-                    { text: "12-Hour with AM/PM (e.g., 3:45 PM)", value: "h:mm AP" },
-                    { text: "Custom...", value: "custom" }
+                    { text: i18n("System Default"), value: "" },
+                    { text: i18n("24-Hour (e.g. 15:45)"), value: "HH:mm" },
+                    { text: i18n("12-Hour with AM/PM (e.g. 3:45 PM)"), value: "h:mm AP" },
+                    { text: i18n("Custom..."), value: "custom" }
                 ]
                 textRole: "text"
                 valueRole: "value"
 
-                onCurrentValueChanged: {
+                currentIndex: {
+                    var index = 0;
+                    for (var i = 0; i < model.length; i++) {
+                        if (model[i].value === cfg_timeFormat) {
+                            index = i;
+                            break;
+                        }
+                    }
+                    if (index === 0 && cfg_timeFormat !== "") return model.length - 1;
+                    return index;
+                }
+
+                onActivated: {
                     if (currentValue !== "custom") {
                         timeFormatField.text = currentValue
                         timeFormatField.readOnly = true
                     } else {
                         timeFormatField.readOnly = false
-                        timeFormatField.text = ""
                         timeFormatField.focus = true
                     }
                     configurationChanged()
                 }
             }
 
-            // Custom Time Format Input
             TextField {
                 id: timeFormatField
                 Layout.fillWidth: true
-                readOnly: true
+                readOnly: timeFormatPresets.currentValue !== "custom"
+                visible: timeFormatPresets.currentValue === "custom"
                 placeholderText: i18n("Enter custom time format")
                 onTextChanged: configurationChanged()
             }
         }
 
-        // Tip Text
         Label {
-            text: i18n("Format Help: Use Qt date formatting codes (ddd, MMM, HH, mm, etc.)")
+            text: i18n("Leave options as 'System Default' to use your KDE Regional Settings.")
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            opacity: 0.6
         }
     }
 }
