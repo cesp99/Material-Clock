@@ -6,6 +6,7 @@
 - **Customizable color**: Change the clock's color through the settings.
 - **Flexible date formatting**: Choose from preset date formats or create a custom format.
 - **Flexible time formatting**: Select from preset time formats or define a custom format.
+- **World clock**: Display the time of any major time zone (UTC-12 to UTC+14), or your local system time.
 
 ## Installation
 You can install Material Clock through multiple methods:
@@ -37,6 +38,7 @@ Right-click on the clock widget and select "Configure" to adjust:
     - 12-hour with AM/PM (3:45 PM)
     - Formats with or without seconds
   - Create a custom format using Qt date formatting codes
+- **Time Zone**: Pick a specific time zone to turn the widget into a world clock (a small label with the city name is shown below the time), or keep "Local System Time".
 
 ### Date/Time Format Tips
 - Use Qt formatting codes like:

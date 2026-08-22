@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "TimeZoneData.js" as TimeZoneData
 
 Item {
     id: configRoot
@@ -10,6 +11,7 @@ Item {
     property alias cfg_colorHex: colorhex.text
     property alias cfg_dateFormat: dateFormatField.text
     property alias cfg_timeFormat: timeFormatField.text
+    property string cfg_selectedTimeZone: "Local"
 
     signal configurationChanged
 
@@ -130,6 +132,38 @@ Item {
                 Layout.fillWidth: true
                 placeholderText: i18n("Enter custom time format")
                 onTextChanged: configurationChanged()
+            }
+        }
+
+        // Time Zone Selector
+        ColumnLayout {
+            Label {
+                text: i18n("Time Zone")
+            }
+            ComboBox {
+                id: timeZoneComboBox
+                Layout.fillWidth: true
+                // Curated list of major timezones
+                model: TimeZoneData.timeZones
+                textRole: "text"
+                valueRole: "value"
+                
+                // Helper to safely find index
+                function getTimeZoneIndex(val) {
+                    for (var i = 0; i < TimeZoneData.timeZones.length; i++) {
+                        if (TimeZoneData.timeZones[i].value === val) {
+                            return i;
+                        }
+                    }
+                    return 0; // Default to Local (index 0) if not found
+                }
+
+                currentIndex: getTimeZoneIndex(cfg_selectedTimeZone)
+                
+                onActivated: {
+                    cfg_selectedTimeZone = currentValue
+                    configurationChanged()
+                }
             }
         }
 
