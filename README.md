@@ -1,5 +1,5 @@
 # Material Clock for KDE Plasma 6
-# Version 0.0.4
+# Version 0.0.5
 **Material Clock** is a simple, Material Design-inspired clock plasmoid for KDE Plasma 6.
 
 ## Features
@@ -48,7 +48,7 @@ Right-click on the clock widget and select "Configure" to adjust:
   - `AP`: AM/PM indicator
 
 > [!NOTE]
-> The widget updates every 60 seconds. Including seconds in the time format is not recommended as the display will not update in real-time.
+> The widget updates once per minute, aligned to the minute change. If the time format includes seconds (`s`/`ss`), it automatically updates every second instead.
 
 ## Supporting the Project
 Enjoyed Material Clock? Help support its development:

@@ -1,7 +1,7 @@
-import QtQuick 2.12
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.11
-import org.kde.plasma.core 2.0 as PlasmaCore
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 
 Item {
     id: configRoot
@@ -14,7 +14,7 @@ Item {
     signal configurationChanged
 
     ColumnLayout {
-        spacing: units.smallSpacing * 2
+        spacing: Kirigami.Units.smallSpacing * 2
 
         // Color Selector
         ColumnLayout {
@@ -23,7 +23,7 @@ Item {
             }
             TextField {
                 id: colorhex
-                width: 200
+                Layout.preferredWidth: 200
                 text: cfg_colorHex
                 onTextChanged: configurationChanged()
             }
@@ -47,7 +47,20 @@ Item {
                 textRole: "text"
                 valueRole: "value"
 
-                onCurrentValueChanged: {
+                // Reflect the saved value without clobbering it on dialog load
+                Component.onCompleted: {
+                    for (var i = 0; i < model.length; i++) {
+                        if (model[i].value === dateFormatField.text) {
+                            currentIndex = i
+                            dateFormatField.readOnly = true
+                            return
+                        }
+                    }
+                    currentIndex = model.length - 1
+                    dateFormatField.readOnly = false
+                }
+
+                onActivated: {
                     if (currentValue !== "custom") {
                         dateFormatField.text = currentValue
                         dateFormatField.readOnly = true
@@ -64,7 +77,6 @@ Item {
             TextField {
                 id: dateFormatField
                 Layout.fillWidth: true
-                readOnly: true
                 placeholderText: i18n("Enter custom date format")
                 onTextChanged: configurationChanged()
             }
@@ -86,7 +98,20 @@ Item {
                 textRole: "text"
                 valueRole: "value"
 
-                onCurrentValueChanged: {
+                // Reflect the saved value without clobbering it on dialog load
+                Component.onCompleted: {
+                    for (var i = 0; i < model.length; i++) {
+                        if (model[i].value === timeFormatField.text) {
+                            currentIndex = i
+                            timeFormatField.readOnly = true
+                            return
+                        }
+                    }
+                    currentIndex = model.length - 1
+                    timeFormatField.readOnly = false
+                }
+
+                onActivated: {
                     if (currentValue !== "custom") {
                         timeFormatField.text = currentValue
                         timeFormatField.readOnly = true
@@ -103,7 +128,6 @@ Item {
             TextField {
                 id: timeFormatField
                 Layout.fillWidth: true
-                readOnly: true
                 placeholderText: i18n("Enter custom time format")
                 onTextChanged: configurationChanged()
             }
